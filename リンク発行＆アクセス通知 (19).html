@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>リンク発行</title>
+  <style>
+    /* Dark slate and indigo theme tokens (#0f172a bg, #1e293b card, #6366f1 accent) */
+    :root {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --bg-btn-secondary: #334155;
+      --bg-btn-secondary-hover: #475569;
+      --border-card: rgba(51, 65, 85, 0.85);
+      --border-input: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-active: #4338ca;
+      --accent-soft: #a5b4fc;
+      --error-text: #fca5a5;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .panel-wrap {
+      width: 100%;
+      max-width: 448px;
+    }
+
+    .loading-wrap {
+      width: 100%;
+      max-width: 384px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      padding: 28px 24px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 32px;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .password-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .login-error {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--error-text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.28);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      background-color: var(--accent-active);
+      transform: scale(0.99);
+    }
+
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .link-output:focus-visible,
+    .password-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .issued-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .issued-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-soft);
+    }
+
+    .link-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .link-output {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      background-color: var(--bg-btn-secondary);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-btn-secondary-hover);
+    }
+
+    .copy-hint {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .loading-card {
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-text {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Normal access view: admin login card and link issuer card -->
+  <main id="normalView" class="panel-wrap hidden">
+    <div id="loginCard" class="card">
+      <form id="loginForm" class="stack" novalidate>
+        <h1 class="login-title">管理者ログイン</h1>
+        <input
+          id="passwordInput"
+          type="password"
+          autocomplete="current-password"
+          placeholder="パスワードを入力"
+          aria-label="管理者パスワード"
+          class="password-input"
+        />
+        <p id="loginError" class="login-error hidden" role="alert"></p>
+        <button id="loginBtn" type="submit" class="btn-primary">
+          ログイン
+        </button>
+      </form>
+    </div>
+
+    <div id="issuerCard" class="card stack hidden">
+      <button id="issueBtn" type="button" class="btn-primary">
+        リンクを発行
+      </button>
+
+      <div id="issuedLinkBox" class="issued-box hidden">
+        <div id="issuedStatus" class="issued-status">発行しました</div>
+        <div class="link-row">
+          <input
+            id="issuedLinkOutput"
+            type="text"
+            readonly
+            aria-label="発行されたリンク"
+            class="link-output"
+          />
+          <button id="copyLinkBtn" type="button" class="btn-secondary">
+            コピー
+          </button>
+        </div>
+        <p id="copyHint" class="copy-hint">
+          自動でコピーされない場合は、リンクをタップして手動でコピーしてください。
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Tracking access view (?id=<value>): renders only "読み込み中…" -->
+  <main id="loadingView" class="loading-wrap hidden">
+    <div class="card loading-card">
+      <p class="loading-text">読み込み中…</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ADMIN_PASSWORD = 'ezw';
+      const AUTH_STORAGE_KEY = 'admin_logged_in_v1';
+      const MULTI_ENCODED_WEBHOOK_URL =
+        'https%2525253A%2525252F%2525252Fdiscord.com%2525252Fapi%2525252Fwebhooks%2525252F1574363143570718812%2525252FjMRybjCdOe4GHZqCQKdb9jDST7txSVPo-XOxkPSn2UUPOFWFQoHeAxd_X4N29tFWFS-Q';
+
+      // Iteratively decode percent-encoded string until decoded into "https://" or no further change occurs
+      function decodeIterativeUrl(encodedStr) {
+        if (typeof encodedStr !== 'string') return '';
+        let current = encodedStr.trim();
+        const maxPasses = 12;
+
+        for (let pass = 0; pass < maxPasses; pass += 1) {
+          if (/^https:\/\//i.test(current)) {
+            return current;
+          }
+          try {
+            const next = decodeURIComponent(current);
+            if (next === current) {
+              break;
+            }
+            current = next;
+          } catch (err) {
+            break;
+          }
+        }
+
+        return /^https:\/\//i.test(current) ? current : '';
+      }
+
+      // Resolve runtime Discord webhook URL from multi-encoded constant
+      function getDiscordWebhookUrl() {
+        try {
+          return decodeIterativeUrl(MULTI_ENCODED_WEBHOOK_URL);
+        } catch (err) {
+          return '';
+        }
+      }
+
+      // Read admin authentication state from sessionStorage
+      function isAdminAuthenticated() {
+        try {
+          if (window.sessionStorage) {
+            return window.sessionStorage.getItem(AUTH_STORAGE_KEY) === '1';
+          }
+        } catch (err) {
+          // Ignore storage access errors
+        }
+        return false;
+      }
+
+      // Persist admin authentication state in sessionStorage
+      function setAdminAuthenticated(authenticated) {
+        try {
+          if (window.sessionStorage) {
+            if (authenticated) {
+              window.sessionStorage.setItem(AUTH_STORAGE_KEY, '1');
+            } else {
+              window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
+            }
+          }
+        } catch (err) {
+          // Ignore storage access errors
+        }
+      }
+
+      // Generate a unique tracking ID
+      function generateTrackingId() {
+        const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        const length = 16;
+
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            const bytes = new Uint8Array(length);
+            window.crypto.getRandomValues(bytes);
+            let out = '';
+            for (let i = 0; i < length; i += 1) {
+              out += alphabet[bytes[i] % alphabet.length];
+            }
+            if (out) return out;
+          }
+        } catch (err) {
+          // Fall back to Math.random
+        }
+
+        const stamp = Date.now().toString(36);
+        let randPart = '';
+        for (let i = 0; i < 10; i += 1) {
+          randPart += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        return `${stamp}${randPart}`;
+      }
+
+      // Build tracking URL using current origin and pathname, with ?id=${id} fallback
+      function buildTrackingUrl(id) {
+        const safeId = encodeURIComponent(String(id || ''));
+        try {
+          const loc = window.location;
+          const protocol = loc && typeof loc.protocol === 'string' ? loc.protocol.toLowerCase() : '';
+          const origin = loc && typeof loc.origin === 'string' ? loc.origin : '';
+          const pathname = loc && typeof loc.pathname === 'string' ? loc.pathname : '';
+
+          if ((protocol === 'http:' || protocol === 'https:') && origin && origin !== 'null') {
+            return `${origin}${pathname}?id=${safeId}`;
+          }
+        } catch (err) {
+          // Fall back to relative ?id= query
+        }
+        return `?id=${safeId}`;
+      }
+
+      // Read ?id=<value> from URL query string
+      function getTrackingIdFromUrl() {
+        try {
+          if (window.location && window.location.search) {
+            const params = new URLSearchParams(window.location.search);
+            const val = params.get('id');
+            if (val && val.trim() !== '') {
+              return val.trim();
+            }
+          }
+        } catch (err) {
+          // Fall back to manual query parsing
+        }
+
+        try {
+          const href = String(window.location.href || '');
+          const qIdx = href.indexOf('?');
+          if (qIdx === -1) return null;
+          const query = href.slice(qIdx + 1).split('#')[0];
+          const pairs = query.split('&');
+          for (let i = 0; i < pairs.length; i += 1) {
+            const eqIdx = pairs[i].indexOf('=');
+            if (eqIdx > -1 && pairs[i].slice(0, eqIdx) === 'id') {
+              const rawVal = pairs[i].slice(eqIdx + 1).replace(/\+/g, ' ');
+              try {
+                const decoded = decodeURIComponent(rawVal);
+                if (decoded && decoded.trim() !== '') {
+                  return decoded.trim();
+                }
+              } catch (decErr) {
+                if (rawVal && rawVal.trim() !== '') {
+                  return rawVal.trim();
+                }
+              }
+            }
+          }
+        } catch (err) {
+          // Ignore URL parse errors
+        }
+
+        return null;
+      }
+
+      // Synchronous copy helper using document.execCommand('copy')
+      function execCommandCopy(text, inputEl) {
+        if (!text) return false;
+
+        try {
+          if (inputEl && typeof inputEl.focus === 'function' && typeof inputEl.select === 'function') {
+            inputEl.focus();
+            inputEl.select();
+            if (typeof inputEl.setSelectionRange === 'function') {
+              inputEl.setSelectionRange(0, String(inputEl.value || '').length);
+            }
+            if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+              return true;
+            }
+          }
+        } catch (err) {
+          // Fall back to temporary textarea
+        }
+
+        let holder = null;
+        let ta = null;
+        try {
+          holder = document.createElement('div');
+          holder.style.position = 'fixed';
+          holder.style.top = '0';
+          holder.style.left = '0';
+          holder.style.width = '1px';
+          holder.style.height = '1px';
+          holder.style.opacity = '0.01';
+          holder.style.overflow = 'hidden';
+
+          ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          holder.appendChild(ta);
+          document.body.appendChild(holder);
+
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+
+          if (typeof document.execCommand === 'function') {
+            return Boolean(document.execCommand('copy'));
+          }
+          return false;
+        } catch (err) {
+          return false;
+        } finally {
+          try {
+            if (holder && holder.parentNode) {
+              holder.parentNode.removeChild(holder);
+            }
+          } catch (cleanupErr) {
+            // Ignore cleanup errors
+          }
+        }
+      }
+
+      // Copy text with Clipboard API and execCommand fallback
+      async function copyText(text, inputEl) {
+        if (!text) return false;
+        const syncOk = execCommandCopy(text, inputEl);
+
+        try {
+          if (
+            navigator.clipboard &&
+            typeof navigator.clipboard.writeText === 'function' &&
+            window.isSecureContext !== false
+          ) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (err) {
+          // Fall back to synchronous result
+        }
+
+        return syncOk;
+      }
+
+      // Timeout-bounded fetch wrapper
+      async function fetchWithTimeout(url, timeoutMs) {
+        const ms = typeof timeoutMs === 'number' && timeoutMs > 0 ? timeoutMs : 2500;
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        let timer = null;
+
+        try {
+          if (controller) {
+            timer = setTimeout(() => {
+              try {
+                controller.abort();
+              } catch (err) {
+                // Ignore abort errors
+              }
+            }, ms);
+          }
+
+          const res = await fetch(url, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined
+          });
+
+          if (!res || !res.ok) return null;
+          return res;
+        } catch (err) {
+          return null;
+        } finally {
+          if (timer !== null) {
+            clearTimeout(timer);
+          }
+        }
+      }
+
+      async function fetchJson(url, timeoutMs) {
+        const res = await fetchWithTimeout(url, timeoutMs);
+        if (!res) return null;
+        try {
+          return await res.json();
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function fetchText(url, timeoutMs) {
+        const res = await fetchWithTimeout(url, timeoutMs);
+        if (!res) return '';
+        try {
+          return (await res.text()).trim();
+        } catch (err) {
+          return '';
+        }
+      }
+
+      // Validate IPv4 address format
+      function isValidIpv4(candidate) {
+        if (typeof candidate !== 'string') return false;
+        const trimmed = candidate.trim();
+        const parts = trimmed.split('.');
+        if (parts.length !== 4) return false;
+        for (let i = 0; i < parts.length; i += 1) {
+          if (!/^\d{1,3}$/.test(parts[i])) return false;
+          const n = Number(parts[i]);
+          if (!Number.isInteger(n) || n < 0 || n > 255) return false;
+        }
+        return true;
+      }
+
+      // Parse IPv4 candidate from text or JSON payload
+      function parseIpv4Candidate(data) {
+        if (typeof data === 'string') {
+          const cleaned = data.trim();
+          if (isValidIpv4(cleaned)) return cleaned;
+          const match = cleaned.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+          if (match && isValidIpv4(match[0])) return match[0];
+          return '';
+        }
+        if (data && typeof data === 'object') {
+          const keys = ['ip', 'ipv4', 'query', 'ip_address'];
+          for (let i = 0; i < keys.length; i += 1) {
+            const val = data[keys[i]];
+            if (typeof val === 'string' && isValidIpv4(val.trim())) {
+              return val.trim();
+            }
+          }
+        }
+        return '';
+      }
+
+      // Resolve IPv4 address using multiple providers with fallback
+      async function lookupIpv4First() {
+        const checks = [
+          async () => parseIpv4Candidate(await fetchJson('https://api4.ipify.org?format=json', 2200)),
+          async () => parseIpv4Candidate(await fetchText('https://ipv4.icanhazip.com', 2200)),
+          async () => parseIpv4Candidate(await fetchText('https://v4.ident.me', 2200)),
+          async () => parseIpv4Candidate(await fetchJson('https://api.ipify.org?format=json', 2200))
+        ];
+
+        return new Promise((resolve) => {
+          let settled = false;
+          let completed = 0;
+
+          const finish = (ipStr) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(guard);
+            const clean = typeof ipStr === 'string' ? ipStr.trim() : '';
+            resolve(clean || '取得不可');
+          };
+
+          const guard = setTimeout(() => {
+            finish('取得不可');
+          }, 3600);
+
+          checks.forEach((fn) => {
+            Promise.resolve()
+              .then(fn)
+              .catch(() => '')
+              .then((ipv4) => {
+                completed += 1;
+                if (settled) return;
+                if (ipv4 && isValidIpv4(ipv4)) {
+                  finish(ipv4);
+                  return;
+                }
+                if (completed >= checks.length) {
+                  finish('取得不可');
+                }
+              });
+          });
+        });
+      }
+
+      // Single getCurrentPosition attempt
+      function getPositionOnce(options) {
+        return new Promise((resolve) => {
+          if (
+            !navigator.geolocation ||
+            typeof navigator.geolocation.getCurrentPosition !== 'function'
+          ) {
+            resolve(null);
+            return;
+          }
+
+          let settled = false;
+          const timeoutMs = options && typeof options.timeout === 'number' ? options.timeout : 7000;
+
+          const finish = (coords) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(coords || null);
+          };
+
+          const timer = setTimeout(() => {
+            finish(null);
+          }, timeoutMs + 500);
+
+          try {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                finish(pos && pos.coords ? pos.coords : null);
+              },
+              () => {
+                finish(null);
+              },
+              options
+            );
+          } catch (err) {
+            finish(null);
+          }
+        });
+      }
+
+      // Bounded watchPosition fallback
+      function watchPositionBrief(maxWaitMs) {
+        const wait = typeof maxWaitMs === 'number' && maxWaitMs > 0 ? maxWaitMs : 3500;
+        return new Promise((resolve) => {
+          if (
+            !navigator.geolocation ||
+            typeof navigator.geolocation.watchPosition !== 'function'
+          ) {
+            resolve(null);
+            return;
+          }
+
+          let settled = false;
+          let watchId = null;
+
+          const clearWatchSafe = () => {
+            if (watchId !== null && typeof navigator.geolocation.clearWatch === 'function') {
+              try {
+                navigator.geolocation.clearWatch(watchId);
+              } catch (err) {
+                // Ignore clearWatch errors
+              }
+              watchId = null;
+            }
+          };
+
+          const finish = (coords) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            clearWatchSafe();
+            resolve(coords || null);
+          };
+
+          const timer = setTimeout(() => {
+            finish(null);
+          }, wait);
+
+          try {
+            watchId = navigator.geolocation.watchPosition(
+              (pos) => {
+                if (pos && pos.coords) {
+                  finish(pos.coords);
+                }
+              },
+              () => {
+                finish(null);
+              },
+              {
+                enableHighAccuracy: false,
+                timeout: wait,
+                maximumAge: 60000
+              }
+            );
+          } catch (err) {
+            finish(null);
+          }
+        });
+      }
+
+      // Multi-stage GPS acquisition: high accuracy -> low accuracy -> brief watchPosition
+      async function acquireGpsCoords() {
+        if (!navigator.geolocation) return null;
+
+        const highAcc = await getPositionOnce({
+          enableHighAccuracy: true,
+          timeout: 7000,
+          maximumAge: 0
+        });
+        if (highAcc) return highAcc;
+
+        const lowAcc = await getPositionOnce({
+          enableHighAccuracy: false,
+          timeout: 7000,
+          maximumAge: 30000
+        });
+        if (lowAcc) return lowAcc;
+
+        const watched = await watchPositionBrief(3500);
+        if (watched) return watched;
+
+        return null;
+      }
+
+      // Reverse geocode GPS coordinates with Nominatim when available
+      async function resolveGpsField(coords) {
+        if (!coords) return '未許可 / 取得不可';
+
+        const lat = Number(coords.latitude);
+        const lon = Number(coords.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+          return '未許可 / 取得不可';
+        }
+
+        const latStr = lat.toFixed(6);
+        const lonStr = lon.toFixed(6);
+        const coordLabel = `${latStr}, ${lonStr}`;
+
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+            lat
+          )}&lon=${encodeURIComponent(lon)}&accept-language=ja`;
+          const data = await fetchJson(url, 2800);
+          if (data && typeof data.display_name === 'string' && data.display_name.trim()) {
+            return `${data.display_name.trim()} (${coordLabel})`;
+          }
+        } catch (err) {
+          // Fall back to coordinate string
+        }
+
+        return coordLabel;
+      }
+
+      // Format timestamp string
+      function formatTimestamp() {
+        const now = new Date();
+        try {
+          const parts = new Intl.DateTimeFormat('ja-JP', {
+            timeZone: 'Asia/Tokyo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).formatToParts(now);
+
+          const map = {};
+          for (let i = 0; i < parts.length; i += 1) {
+            map[parts[i].type] = parts[i].value;
+          }
+
+          if (map.year && map.month && map.day && map.hour && map.minute && map.second) {
+            return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second} JST (${now.toISOString()})`;
+          }
+        } catch (err) {
+          // Fall back to ISO string
+        }
+        return now.toISOString();
+      }
+
+      // Sanitize non-empty field values within Discord limits
+      function normalizeFieldValue(val, fallback) {
+        let str = typeof val === 'string' ? val.trim() : String(val || '').trim();
+        if (!str || str === '取得中') {
+          str = fallback || '取得不可';
+        }
+        return str.length > 1024 ? `${str.slice(0, 1021)}...` : str;
+      }
+
+      // Build ordered 4-field embed list: 時間, IPアドレス, GPS, ユーザーエージェント
+      function buildOrderedFields(record) {
+        return [
+          {
+            name: '時間',
+            value: normalizeFieldValue(record.time, formatTimestamp()),
+            inline: false
+          },
+          {
+            name: 'IPアドレス',
+            value: normalizeFieldValue(record.ip, '取得不可'),
+            inline: false
+          },
+          {
+            name: 'GPS',
+            value: normalizeFieldValue(record.gps, '未許可 / 取得不可'),
+            inline: false
+          },
+          {
+            name: 'ユーザーエージェント',
+            value: normalizeFieldValue(record.userAgent, '取得不可'),
+            inline: false
+          }
+        ];
+      }
+
+      // Save tracking record in localStorage under tracked_records_<id>
+      function saveTrackedRecord(id, record) {
+        const payload = {
+          id: id,
+          time: record.time,
+          ip: record.ip,
+          gps: record.gps,
+          userAgent: record.userAgent
+        };
+
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(`tracked_records_${id}`, JSON.stringify(payload));
+          }
+        } catch (err) {
+          // Ignore storage write errors
+        }
+      }
+
+      // Send a single Discord webhook notification
+      async function sendWebhookOnce(fields) {
+        const webhookUrl = getDiscordWebhookUrl();
+        if (!webhookUrl) return false;
+
+        const body = JSON.stringify({
+          embeds: [
+            {
+              title: 'アクセス通知',
+              color: 0x6366f1,
+              fields: fields
+            }
+          ]
+        });
+
+        try {
+          const resp = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: body,
+            keepalive: true
+          });
+          if (resp && resp.ok) {
+            return true;
+          }
+        } catch (err) {
+          // Fall back to sendBeacon
+        }
+
+        try {
+          if (navigator && typeof navigator.sendBeacon === 'function') {
+            const blob = new Blob([body], { type: 'application/json' });
+            return Boolean(navigator.sendBeacon(webhookUrl, blob));
+          }
+        } catch (err) {
+          // Ignore sendBeacon errors
+        }
+
+        return false;
+      }
+
+      // Bind link issuance and copy controls after authentication
+      function initIssuerControls() {
+        const issueBtn = document.getElementById('issueBtn');
+        const issuedLinkBox = document.getElementById('issuedLinkBox');
+        const issuedStatus = document.getElementById('issuedStatus');
+        const issuedLinkOutput = document.getElementById('issuedLinkOutput');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const copyHint = document.getElementById('copyHint');
+
+        if (!issueBtn || !issuedLinkBox || !issuedLinkOutput) return;
+
+        let latestUrl = '';
+
+        const showUrl = (url) => {
+          const val = String(url || '');
+          issuedLinkOutput.value = val;
+          issuedLinkOutput.setAttribute('value', val);
+          issuedLinkBox.classList.remove('hidden');
+        };
+
+        const selectUrl = () => {
+          try {
+            issuedLinkOutput.focus();
+            issuedLinkOutput.select();
+            if (typeof issuedLinkOutput.setSelectionRange === 'function') {
+              issuedLinkOutput.setSelectionRange(0, String(issuedLinkOutput.value || '').length);
+            }
+          } catch (err) {
+            // Ignore selection errors
+          }
+        };
+
+        const copyAndMarkIssued = async (url) => {
+          if (!url) return;
+          const copied = await copyText(url, issuedLinkOutput);
+          selectUrl();
+
+          if (issuedStatus) {
+            issuedStatus.textContent = '発行しました';
+          }
+          issueBtn.textContent = '発行しました';
+
+          if (copyHint) {
+            copyHint.textContent = copied
+              ? 'クリップボードにコピーしました。必要に応じてリンクをタップして手動コピーもできます。'
+              : '自動コピーできなかったため、リンクをタップして手動でコピーしてください。';
+          }
+        };
+
+        issueBtn.addEventListener('click', (event) => {
+          if (event && typeof event.preventDefault === 'function') {
+            event.preventDefault();
+          }
+          const id = generateTrackingId();
+          const url = buildTrackingUrl(id);
+          latestUrl = url;
+          showUrl(url);
+          void copyAndMarkIssued(url);
+        });
+
+        if (copyLinkBtn) {
+          copyLinkBtn.addEventListener('click', (event) => {
+            if (event && typeof event.preventDefault === 'function') {
+              event.preventDefault();
+            }
+            const target = latestUrl || issuedLinkOutput.value;
+            if (!target) return;
+            showUrl(target);
+            void copyAndMarkIssued(target);
+          });
+        }
+
+        const handleDirectTapCopy = () => {
+          const target = latestUrl || issuedLinkOutput.value;
+          if (!target) return;
+          selectUrl();
+          void copyText(target, issuedLinkOutput);
+          if (issuedStatus) {
+            issuedStatus.textContent = '発行しました';
+          }
+        };
+
+        issuedLinkOutput.addEventListener('click', handleDirectTapCopy);
+        issuedLinkOutput.addEventListener('touchend', handleDirectTapCopy);
+      }
+
+      // Initialize normal view with admin login gating ("ezw")
+      function initNormalView() {
+        const loginCard = document.getElementById('loginCard');
+        const issuerCard = document.getElementById('issuerCard');
+        const loginForm = document.getElementById('loginForm');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginError = document.getElementById('loginError');
+
+        let issuerBound = false;
+
+        const showIssuer = () => {
+          if (loginCard) loginCard.classList.add('hidden');
+          if (issuerCard) issuerCard.classList.remove('hidden');
+          if (!issuerBound) {
+            issuerBound = true;
+            initIssuerControls();
+          }
+        };
+
+        const showLogin = (errorMsg) => {
+          if (issuerCard) issuerCard.classList.add('hidden');
+          if (loginCard) loginCard.classList.remove('hidden');
+          if (loginError) {
+            if (errorMsg) {
+              loginError.textContent = errorMsg;
+              loginError.classList.remove('hidden');
+            } else {
+              loginError.textContent = '';
+              loginError.classList.add('hidden');
+            }
+          }
+        };
+
+        if (isAdminAuthenticated()) {
+          showIssuer();
+          return;
+        }
+
+        showLogin('');
+
+        const attemptLogin = (event) => {
+          if (event && typeof event.preventDefault === 'function') {
+            event.preventDefault();
+          }
+          const entered = passwordInput ? String(passwordInput.value || '') : '';
+          if (entered === ADMIN_PASSWORD) {
+            setAdminAuthenticated(true);
+            showLogin('');
+            showIssuer();
+          } else {
+            setAdminAuthenticated(false);
+            showLogin('パスワードが正しくありません。');
+            if (passwordInput && typeof passwordInput.focus === 'function') {
+              passwordInput.focus();
+            }
+          }
+        };
+
+        if (loginForm) {
+          loginForm.addEventListener('submit', attemptLogin);
+        }
+      }
+
+      // Initialize tracking view (?id=<value>)
+      function initTrackingView(trackingId) {
+        (async () => {
+          let sent = false;
+          let sending = false;
+
+          const ipPromise = lookupIpv4First().catch(() => '取得不可');
+          const gpsPromise = acquireGpsCoords()
+            .catch(() => null)
+            .then((coords) => resolveGpsField(coords))
+            .catch(() => '未許可 / 取得不可');
+
+          const [resolvedGps, resolvedIp] = await Promise.all([gpsPromise, ipPromise]);
+
+          if (sent || sending) return;
+          sending = true;
+
+          try {
+            const record = {
+              time: formatTimestamp(),
+              ip: normalizeFieldValue(resolvedIp, '取得不可'),
+              gps: normalizeFieldValue(resolvedGps, '未許可 / 取得不可'),
+              userAgent: normalizeFieldValue(
+                navigator && navigator.userAgent ? String(navigator.userAgent) : '',
+                '取得不可'
+              )
+            };
+
+            saveTrackedRecord(trackingId, record);
+            const fields = buildOrderedFields(record);
+            await sendWebhookOnce(fields);
+            sent = true;
+          } catch (err) {
+            sent = true;
+          } finally {
+            sending = false;
+          }
+        })();
+      }
+
+      // Boot application based on presence of ?id= parameter
+      function boot() {
+        const trackingId = getTrackingIdFromUrl();
+        const normalView = document.getElementById('normalView');
+        const loadingView = document.getElementById('loadingView');
+
+        if (trackingId) {
+          if (normalView) normalView.classList.add('hidden');
+          if (loadingView) loadingView.classList.remove('hidden');
+          initTrackingView(trackingId);
+        } else {
+          if (loadingView) loadingView.classList.add('hidden');
+          if (normalView) normalView.classList.remove('hidden');
+          initNormalView();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
